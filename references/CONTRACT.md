@@ -82,6 +82,8 @@ stdout **最后一行**，其余进度信息走 stderr：
 | `status` | 回 `healthy`、`health` 原文、`listeners` |
 | `doctor` | 体检环境并打印，缺项只提示不失败 |
 
+`start` 选项 `--mps-mem-limit-gib <GiB>`：MPS 显存水位线（0=不设限；不传=服务端缺省 min(0.90×recommended, 16) GiB），长跑合成防 MPS 缓存击穿；仅 start 分支消费，stop/status/doctor 接受但忽略。语义与排障见 [ENGINES](ENGINES.md)。
+
 watchdog 判忙：`/health.synthesizing`，或存在**其他进程**连向服务端口的 ESTABLISHED 连接；停服需**连续**空闲（缺省 90 s）；缺省最长巡检 2 小时，超时放弃并保留服务；日志在 `<VIBE_TTS_DATA_DIR>/logs/watchdog-<port>.log`。
 
 ## 七、styles
