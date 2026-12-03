@@ -68,3 +68,20 @@
 - 落盘字段（缓存盐、状态文件 `by`）是隐式契约：改名前先停服务，避免旧状态文件不再被识别为「自己拉起」而漏收。
 
 **同类问题影响**：任何 skill 化仓库的更名都遵循同一形态映射；跨仓引用在改名 PR 合并前都是未来态，合并顺序即一致性闸门。
+
+## RSI-006 server start 子命令不透传 --mps-mem-limit-gib，长跑防 OOM 参数在 CLI 不可达
+
+**表因**：`vibe_tts.py server start --mps-mem-limit-gib 0` 被 argparse 以 unrecognized arguments 拒绝（退出码 2）。库层 `start_server(..., mps_mem_limit_gib=...)` 形参与服务端 `--mps-mem-limit-gib` 语义（缺省 min(0.90×recommended, 16) GiB，0=不设限）自 PR #1 起齐全，但 CLI 的 `server` 子解析器只有 `action` 与 `--server`，start 分支单参调用 `ctl.start_server(server)`——长跑合成只能按缺省上限跑，MPS 缓存累积约 11–40 分钟击穿后 /synthesize 全 500 而 /health 假绿，CLI 用户没有防 OOM 入口。
+
+**根因**：能力自库层（`server_argv` → `start_server`）向上生长而 CLI 面从未跟进：引入 commit `b6ac473` 当天 `dub_server_ctl.py` 已带全链形参，同 commit 的 CLI（时名 `dub.py:305`）就是单参调用。不是回退，是「机制层先行、表现层未接线」的初始缺口；缺省路径（None → 服务端自定）一直正确，掩盖了显式传参入口的缺失，直到长跑击穿才暴露。
+
+**定性**：错误修正（CLI 可达性缺口；库函数、服务端与测试面完好，属表现层漏透传）。
+
+**处理方式**：`server` 子解析器增 `--mps-mem-limit-gib`（type=float，与 `--server` 同级，四个 action 共用），start 分支透传 `ctl.start_server(server, mps_mem_limit_gib=args.mps_mem_limit_gib)`；缺省不传时收到 None，服务端行为与改动前一致。回归测试钉两种形态：显式传值透传到位、缺省不传收到 None（`tests/test_server_cli.py`）。状态：进行中（分支 `feat/rsi-006-server-start-mps-limit-flag`，PR 链接待建后回填）。
+
+**后续防范**：
+
+- 库层新增可选形参时同步检查 CLI 面是否需要透传入口；「缺省即正确」的路径最易让表现层漏接线长期潜伏；
+- 服务起停共用解析器的参数集中在一处声明，新增生命周期参数先核对 start/stop/status/doctor 四个 action 的语义是否各自适用。
+
+**同类问题影响**：`--use-qwen-emo` 同样只在库函数层可达（CLI 传参 unrecognized），属同源缺口的潜在后续条目；任何「库形参齐全、CLI 未透传」的 skill 仓 CLI 都适用同一检查。

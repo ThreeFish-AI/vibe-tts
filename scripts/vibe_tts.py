@@ -328,7 +328,8 @@ def cmd_server(args: argparse.Namespace) -> int:
     server = args.server or ix.default_server()
     try:
         if args.action == "start":
-            print(json.dumps(ctl.start_server(server), ensure_ascii=False))
+            started = ctl.start_server(server, mps_mem_limit_gib=args.mps_mem_limit_gib)
+            print(json.dumps(started, ensure_ascii=False))
         elif args.action == "stop":
             print(json.dumps(ctl.stop_or_watch(server), ensure_ascii=False))
         elif args.action == "status":
@@ -444,6 +445,11 @@ def build_parser() -> argparse.ArgumentParser:
     v = sub.add_parser("server", help="index-tts 服务起停与体检")
     v.add_argument("action", choices=["start", "stop", "status", "doctor"])
     v.add_argument("--server", help="服务地址")
+    v.add_argument(
+        "--mps-mem-limit-gib",
+        type=float,
+        help="[start] MPS 显存上限 GiB（0=不设限；不传=服务端缺省 min(0.90×recommended, 16)）",
+    )
     v.set_defaults(func=cmd_server)
     return ap
 
