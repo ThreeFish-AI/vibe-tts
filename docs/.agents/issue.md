@@ -77,7 +77,7 @@
 
 **定性**：错误修正（CLI 可达性缺口；库函数、服务端与测试面完好，属表现层漏透传）。
 
-**处理方式**：`server` 子解析器增 `--mps-mem-limit-gib`（type=float，与 `--server` 同级，四个 action 共用），start 分支透传 `ctl.start_server(server, mps_mem_limit_gib=args.mps_mem_limit_gib)`；缺省不传时收到 None，服务端行为与改动前一致。回归测试钉两种形态：显式传值透传到位、缺省不传收到 None（`tests/test_server_cli.py`）。状态：进行中（分支 `feat/rsi-006-server-start-mps-limit-flag`，PR 链接待建后回填）。
+**处理方式**：`server` 子解析器增 `--mps-mem-limit-gib`（type=float，与 `--server` 同级，四个 action 共用），start 分支透传 `ctl.start_server(server, mps_mem_limit_gib=args.mps_mem_limit_gib)`；缺省不传时收到 None，服务端行为与改动前一致。回归测试钉两种形态：显式传值透传到位、缺省不传收到 None（`tests/test_server_cli.py`）。状态：进行中（分支 `feat/rsi-006-server-start-mps-limit-flag`，PR [#3](https://github.com/ThreeFish-AI/vibe-tts/pull/3)）。
 
 **后续防范**：
 
