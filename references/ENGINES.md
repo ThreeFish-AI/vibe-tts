@@ -98,7 +98,7 @@ cd ~/tools/index-tts && uv run --frozen --with fastapi --with uvicorn --with sou
 
 | 现象 | 原因与处理 |
 |---|---|
-| `/health` 绿但合成全 500 | MPS 缓存累积（约 40 分钟）。服务端每次合成后 `empty_cache`，并按 `--mps-mem-limit-gib`（缺省 min(0.90×推荐, 16)）设水位线；仍击穿则按端口重启 |
+| `/health` 绿但合成全 500 | MPS 缓存累积（约 40 分钟）。服务端每次合成后 `empty_cache`，并按 `--mps-mem-limit-gib`（缺省 min(0.90×recommended, 16)）设水位线，CLI 可用 `server start --mps-mem-limit-gib <GiB>` 调整（0=不设限）；仍击穿则按端口重启 |
 | 500 且文案以「MPS 显存上限不足」开头 | 确定性 OOM，句/块内在需求超上限，重试只是空跑；客户端不重试，调高上限或缩短文本 |
 | 冷启动慢 | 模型加载约 1–2 分钟，`start` 等待至多 300 s |
 | 端口被占 | 若占用者不是 tts 服务，vibe-tts 拒绝启动也拒绝终止；先查 `lsof -nP -iTCP:8766` |
